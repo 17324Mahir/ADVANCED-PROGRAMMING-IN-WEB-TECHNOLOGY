@@ -1,0 +1,212 @@
+{
+  "info": {
+    "name": "Lab Task 03 - University System API",
+    "description": "All seven required routes, with status and response assertions for intra-module, inter-module, and circular DI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "List courses",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/course"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Expected response', () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"All courses fetched\", \"data\": []}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get course 101",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/course/101"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Expected response', () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"Course fetched\", \"id\": \"101\"}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create course",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/course",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"NestJS\",\n  \"code\": \"CS301\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Expected response', () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"Course created\", \"data\": {\"name\": \"NestJS\", \"code\": \"CS301\"}}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List enrollments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/enrollment"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Expected response', () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"All enrollments fetched\", \"data\": []}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enroll student and send notification",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/enrollment",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentName\": \"John Doe\",\n  \"courseId\": \"101\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Expected response', () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"Student enrolled successfully\", \"student\": \"John Doe\", \"course\": {\"message\": \"Course fetched\", \"id\": \"101\"}, \"notification\": {\"message\": \"Notification sent successfully\", \"student\": \"John Doe\", \"notification\": \"You have successfully enrolled in course 101.\"}}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send notification",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/notification/send",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentName\": \"John Doe\",\n  \"message\": \"Welcome!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Expected response', () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"Notification sent successfully\", \"student\": \"John Doe\", \"notification\": \"Welcome!\"}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Check enrollments and notify",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/notification/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentName\": \"John Doe\",\n  \"courseId\": \"101\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Expected response', () => pm.expect(pm.response.json()).to.deep.equal({\"message\": \"Enrollment checked and notification sent\", \"student\": \"John Doe\", \"courseId\": \"101\", \"enrollments\": {\"message\": \"All enrollments fetched\", \"data\": []}, \"notification\": {\"message\": \"Notification sent successfully\", \"student\": \"John Doe\", \"notification\": \"Enrollment status checked for course 101.\"}}));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
