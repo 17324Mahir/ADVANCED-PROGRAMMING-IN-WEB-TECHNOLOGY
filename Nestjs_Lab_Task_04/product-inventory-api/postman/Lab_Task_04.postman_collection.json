@@ -1,0 +1,690 @@
+{
+  "info": {
+    "name": "Lab Task 04 - Product Inventory API",
+    "description": "All 23 PDF scenarios, in order. The first request reads a baseline list before creating data. Dynamic IDs allow runs against a database containing other products. Leaves three newly created sample rows for inspection in pgAdmin 4.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Create iPhone 15",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"iPhone 15\",\n  \"price\": 999.99,\n  \"stock\": 50,\n  \"category\": \"Electronics\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "['iphoneId', 'tvId', 'shoesId', 'notebookId'].forEach(key => pm.collectionVariables.unset(key));",
+              "pm.sendRequest(pm.variables.get('baseUrl') + '/products', (error, result) => {",
+              "  pm.test('Baseline list is available before creating fixtures', () => {",
+              "    pm.expect(error).to.eql(null);",
+              "    pm.expect(result.code).to.eql(200);",
+              "  });",
+              "  if (!error && result.code === 200) {",
+              "    const baseline = result.json();",
+              "    pm.collectionVariables.set('baselineCount', String(baseline.count));",
+              "    const ids = new Set(baseline.data.map(product => product.id));",
+              "    let missing = 999;",
+              "    if (ids.has(missing)) {",
+              "      missing = 2147483647;",
+              "      while (ids.has(missing)) missing -= 1;",
+              "    }",
+              "    pm.collectionVariables.set('missingId', String(missing));",
+              "  }",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const response = pm.response.json();",
+              "pm.test('Created product fields and defaults', () => { pm.expect(response.message).to.eql('Product created'); pm.expect(response.data).to.include({\"name\": \"iPhone 15\", \"price\": 999.99, \"stock\": 50, \"category\": \"Electronics\", \"isActive\": true, \"description\": null}); });",
+              "pm.test('Generated ID and timestamps', () => { pm.expect(response.data.id).to.be.a('number').above(0); pm.expect(Number.isNaN(Date.parse(response.data.createdAt))).to.eql(false); pm.expect(Number.isNaN(Date.parse(response.data.updatedAt))).to.eql(false); });",
+              "if (pm.response.code === 201 && response.data) { pm.collectionVariables.set('iphoneId', String(response.data.id)); pm.collectionVariables.set('iphoneIdOriginal', JSON.stringify(response.data)); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Create Samsung TV",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Samsung TV\",\n  \"price\": 499.99,\n  \"stock\": 20,\n  \"category\": \"Electronics\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const response = pm.response.json();",
+              "pm.test('Created product fields and defaults', () => { pm.expect(response.message).to.eql('Product created'); pm.expect(response.data).to.include({\"name\": \"Samsung TV\", \"price\": 499.99, \"stock\": 20, \"category\": \"Electronics\", \"isActive\": true, \"description\": null}); });",
+              "pm.test('Generated ID and timestamps', () => { pm.expect(response.data.id).to.be.a('number').above(0); pm.expect(Number.isNaN(Date.parse(response.data.createdAt))).to.eql(false); pm.expect(Number.isNaN(Date.parse(response.data.updatedAt))).to.eql(false); });",
+              "if (pm.response.code === 201 && response.data) { pm.collectionVariables.set('tvId', String(response.data.id)); pm.collectionVariables.set('tvIdOriginal', JSON.stringify(response.data)); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Create Running Shoes",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Running Shoes\",\n  \"price\": 89.99,\n  \"stock\": 100,\n  \"category\": \"Sports\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const response = pm.response.json();",
+              "pm.test('Created product fields and defaults', () => { pm.expect(response.message).to.eql('Product created'); pm.expect(response.data).to.include({\"name\": \"Running Shoes\", \"price\": 89.99, \"stock\": 100, \"category\": \"Sports\", \"isActive\": true, \"description\": null}); });",
+              "pm.test('Generated ID and timestamps', () => { pm.expect(response.data.id).to.be.a('number').above(0); pm.expect(Number.isNaN(Date.parse(response.data.createdAt))).to.eql(false); pm.expect(Number.isNaN(Date.parse(response.data.updatedAt))).to.eql(false); });",
+              "if (pm.response.code === 201 && response.data) { pm.collectionVariables.set('shoesId', String(response.data.id)); pm.collectionVariables.set('shoesIdOriginal', JSON.stringify(response.data)); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Create Notebook",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Notebook\",\n  \"price\": 4.99,\n  \"stock\": 200,\n  \"category\": \"Stationery\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const response = pm.response.json();",
+              "pm.test('Created product fields and defaults', () => { pm.expect(response.message).to.eql('Product created'); pm.expect(response.data).to.include({\"name\": \"Notebook\", \"price\": 4.99, \"stock\": 200, \"category\": \"Stationery\", \"isActive\": true, \"description\": null}); });",
+              "pm.test('Generated ID and timestamps', () => { pm.expect(response.data.id).to.be.a('number').above(0); pm.expect(Number.isNaN(Date.parse(response.data.createdAt))).to.eql(false); pm.expect(Number.isNaN(Date.parse(response.data.updatedAt))).to.eql(false); });",
+              "if (pm.response.code === 201 && response.data) { pm.collectionVariables.set('notebookId', String(response.data.id)); pm.collectionVariables.set('notebookIdOriginal', JSON.stringify(response.data)); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 List all products newest first",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "pm.test('Four products added to the baseline', () => { pm.expect(response.message).to.eql('All products fetched'); pm.expect(response.count).to.eql(Number(pm.collectionVariables.get('baselineCount')) + 4); pm.expect(response.data.length).to.eql(response.count); });",
+              "pm.test('Every newly created product is present', () => { const ids = response.data.map(product => product.id); ['iphoneId', 'tvId', 'shoesId', 'notebookId'].forEach(key => pm.expect(ids).to.include(Number(pm.collectionVariables.get(key)))); });",
+              "pm.test('Products are sorted by createdAt descending', () => { const dates = response.data.map(product => Date.parse(product.createdAt)); dates.forEach((date, index) => { if (index > 0) pm.expect(date).to.be.at.most(dates[index - 1]); }); });",
+              "const allIds = new Set(response.data.map(product => product.id)); let absentId = 999; if (allIds.has(absentId)) { absentId = 2147483647; while (allIds.has(absentId)) absentId -= 1; } pm.collectionVariables.set('missingId', String(absentId));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Get the first created product",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products/{{iphoneId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "pm.test('Fetched the iPhone', () => { pm.expect(response.message).to.eql('Product fetched'); pm.expect(response.data).to.deep.equal(JSON.parse(pm.collectionVariables.get('iphoneIdOriginal'))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Missing product returns 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products/{{missingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const response = pm.response.json();",
+              "pm.test('Missing product is reported', () => { pm.expect(response.statusCode).to.eql(404); pm.expect(response.message).to.include('not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Filter Electronics category",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products/category/Electronics"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "pm.test('Only Electronics products are returned', () => { pm.expect(response.message).to.eql('Products fetched by category'); pm.expect(response.count).to.eql(response.data.length); response.data.forEach(product => pm.expect(product.category).to.eql('Electronics')); const ids = response.data.map(product => product.id); pm.expect(ids).to.include(Number(pm.collectionVariables.get('iphoneId'))); pm.expect(ids).to.include(Number(pm.collectionVariables.get('tvId'))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Search for phone",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products/search?keyword=phone"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "pm.test('Case-insensitive search includes iPhone 15', () => { pm.expect(response.message).to.eql('Products fetched by name'); pm.expect(response.count).to.eql(response.data.length); pm.expect(response.data.map(product => product.id)).to.include(Number(pm.collectionVariables.get('iphoneId'))); response.data.forEach(product => pm.expect(product.name.toLowerCase()).to.include('phone')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Search for s",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products/search?keyword=s"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "pm.test('Names contain s regardless of case', () => { pm.expect(response.count).to.eql(response.data.length); const ids = response.data.map(product => product.id); pm.expect(ids).to.include(Number(pm.collectionVariables.get('tvId'))); pm.expect(ids).to.include(Number(pm.collectionVariables.get('shoesId'))); response.data.forEach(product => pm.expect(product.name.toLowerCase()).to.include('s')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Partially update price and stock",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products/{{iphoneId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 899.99,\n  \"stock\": 45\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "pm.test('Only price and stock change', () => { const original = JSON.parse(pm.collectionVariables.get('iphoneIdOriginal')); pm.expect(response.message).to.eql('Product updated'); pm.expect(response.data).to.include({ id: original.id, name: original.name, description: original.description, category: original.category, isActive: original.isActive, createdAt: original.createdAt, price: 899.99, stock: 45 }); pm.expect(Date.parse(response.data.updatedAt)).to.be.at.least(Date.parse(original.updatedAt)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Reject an empty product name",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products/{{iphoneId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const response = pm.response.json();",
+              "pm.test('Name validation explains the error', () => { pm.expect(response.message).to.include('name should not be empty'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Replace the entire product",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products/{{iphoneId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"iPhone 15 Pro\",\n  \"price\": 1099.99,\n  \"stock\": 30,\n  \"category\": \"Electronics\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "pm.test('PUT replaces product fields', () => { pm.expect(response.message).to.eql('Product replaced'); pm.expect(response.data).to.include({ id: Number(pm.collectionVariables.get('iphoneId')), name: 'iPhone 15 Pro', price: 1099.99, stock: 30, category: 'Electronics', description: null, isActive: true }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Reject incomplete PUT body",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products/{{iphoneId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 799.99\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const response = pm.response.json();",
+              "pm.test('PUT still requires name and category', () => { pm.expect(response.message).to.include('name should not be empty'); pm.expect(response.message).to.include('category should not be empty'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Toggle product inactive",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{baseUrl}}/products/{{iphoneId}}/toggle"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "pm.test('Product is now inactive', () => { pm.expect(response.message).to.eql('Product active status toggled'); pm.expect(response.data.id).to.eql(Number(pm.collectionVariables.get('iphoneId'))); pm.expect(response.data.isActive).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Toggle product active",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{baseUrl}}/products/{{iphoneId}}/toggle"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "pm.test('Product is active again', () => { pm.expect(response.data.id).to.eql(Number(pm.collectionVariables.get('iphoneId'))); pm.expect(response.data.isActive).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Delete Notebook",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/products/{{notebookId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "pm.test('Deleted the requested product', () => { pm.expect(response).to.deep.equal({ message: 'Product deleted', id: Number(pm.collectionVariables.get('notebookId')) }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Deleting Notebook again returns 404",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/products/{{notebookId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const response = pm.response.json();",
+              "pm.test('Already deleted product is not found', () => { pm.expect(response.statusCode).to.eql(404); pm.expect(response.message).to.include('not found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 List the three remaining example products",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const response = pm.response.json();",
+              "pm.test('Three sample products remain alongside baseline rows', () => { pm.expect(response.count).to.eql(Number(pm.collectionVariables.get('baselineCount')) + 3); pm.expect(response.data.length).to.eql(response.count); const ids = response.data.map(product => product.id); ['iphoneId', 'tvId', 'shoesId'].forEach(key => pm.expect(ids).to.include(Number(pm.collectionVariables.get(key)))); pm.expect(ids).not.to.include(Number(pm.collectionVariables.get('notebookId'))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Reject missing name",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 9.99,\n  \"category\": \"Electronics\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const response = pm.response.json();",
+              "pm.test('Name is required', () => { pm.expect(response.message).to.include('name should not be empty'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Reject negative price",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Invalid Product\",\n  \"price\": -5,\n  \"category\": \"Electronics\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const response = pm.response.json();",
+              "pm.test('Price must be positive', () => { pm.expect(response.message).to.include('price must be a positive number'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Reject an unknown field",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Invalid Product\",\n  \"price\": 9.99,\n  \"category\": \"Electronics\",\n  \"X\": \"unexpected\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const response = pm.response.json();",
+              "pm.test('Unknown property is forbidden', () => { pm.expect(response.message).to.include('property X should not exist'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Reject no request body",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const response = pm.response.json();",
+              "pm.test('Required field errors are returned', () => { pm.expect(response.message).to.be.an('array'); pm.expect(response.message).to.include('name should not be empty'); pm.expect(response.message).to.include('price must be a positive number'); pm.expect(response.message).to.include('category should not be empty'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
